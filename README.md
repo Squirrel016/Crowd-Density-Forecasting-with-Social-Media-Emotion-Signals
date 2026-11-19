@@ -124,30 +124,57 @@ peak-load (extreme) hours, against a schedule/ticket-based baseline.
 ```
 Baseline Model/          Original LSTM baseline (control; frozen)
 Emotion Analyze Model/   [1] tweet scoring + [2] feature aggregation
-  score_tweets.py            WRIME polarity + 8-emotion inference
-  build_emotion_features.py  hourly (station, hour) aggregation
+  score_tweets.py              WRIME polarity + 8-emotion inference
+  build_emotion_features_event.py  causal 24h-rolling (station, hour) aggregation
   emotion_models_reference.md  thesis-oriented model documentation
 Social Media Data/       Apify query configs (input_*.json) + collection script
-Fusion Model/            [3][4] emotion-fused LSTM + ablation runner
+preprocess_new_data.py   new_data/ -> new_data_processed.csv (+ station_mapping.csv)
+make_event_subset.py     -> 2-station processed_data.csv per Event Model folder
+Event Model 24h/         Mainline: 24h-ahead event-day eval (emotion vs off)
+Event Model 24h filtered/  same, Shin-Yokohama tweets noise-filtered (best result)
+Event Model 24h venue/     same, Shin-Yokohama re-collected on venue keyword
+Event Model/             1h-ahead variant (exploratory; not the mainline)
+Fusion Model/            Earlier emotion-fused LSTM + ablation runner
   dataset.py / model.py      leakage-safe fusion, configurable input dim
   train.py / eval_train.py   --emotion-mode {off,polarity,emotion8,both}
 ```
 
 ## Reproducing
 
-Datasets are **not** included — they are large, replaceable, and (for tweets) subject
-to platform ToS/privacy. The repo ships the code and the collection recipe.
+Raw datasets are **not** included — they are large, replaceable, and (for tweets)
+subject to platform ToS/privacy. The repo ships the code, the collection recipe,
+and the small aggregated emotion-feature tables (`emotion_features.csv`, hourly
+means, no tweet text), so the Event Models run once the crowd data is restored.
 
 ```bash
 pip install -r "Baseline Model/requirements.txt"
-
-# 1. collect tweets: run Social Media Data/input_*.json on Apify's tweet-scraper
-# 2. score:      python "Emotion Analyze Model/score_tweets.py"
-# 3. aggregate:  python "Emotion Analyze Model/build_emotion_features.py"
-# 4. experiment: cd "Fusion Model" && python eval_train.py --emotion-mode emotion8
 ```
 
-Place crowd data at `Baseline Model/processed_data.csv` before running.
+**Crowd data (required to run anything).** Place the per-station-day CSVs under
+`new_data/`, then regenerate the processed tables (both are git-ignored and
+rebuilt by these two scripts):
+
+```bash
+python preprocess_new_data.py   # new_data/ -> new_data_processed.csv (+ station_mapping.csv)
+python make_event_subset.py     # -> processed_data.csv in each Event Model folder
+```
+
+**Run the mainline experiment (24h-ahead, event-day, emotion vs no-emotion).**
+`emotion_features.csv` is already in each folder, so this needs only the crowd
+data above:
+
+```bash
+cd "Event Model 24h filtered" && python event_day_eval_sig.py
+```
+
+**Rebuild emotion features from scratch (optional).** Only needed to regenerate
+`emotion_features.csv`; requires the raw tweet dumps (`Social Media Data/tweets_*.json`,
+reproduced by running `input_*.json` on Apify's tweet-scraper):
+
+```bash
+python "Emotion Analyze Model/score_tweets.py"
+python "Emotion Analyze Model/build_emotion_features_event.py"
+```
 
 ## Tech stack
 

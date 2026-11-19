@@ -42,13 +42,15 @@ PROJECT_DIR = Path(__file__).parent
 DATA_DIR = PROJECT_DIR / "Data"
 TWEETS_DIR = PROJECT_DIR.parent / "Social Media Data"
 
-# station -> (tweet dump file, station_id matching the baseline LabelEncoder)
+# station -> (tweet dump file, station_id matching new_data_processed.csv / station_mapping.csv)
+# Event-driven stations from the new (Jul-Oct 2026) data; see station_mapping.csv.
 STATION_FILES = {
-    "ikebukuro": ("tweets_ikebukuro_station.json", 0),
-    "nihonbashi": ("tweets_nihonbashi.json", 1),
-    "shibuya": ("tweets_shibuya_station.json", 2),
-    "shinjuku": ("tweets_shinjuku_station.json", 3),
+    "shinyokohama": ("tweets_shinyokohama_station.json", 8),
+    "kaihinmakuhari": ("tweets_kaihinmakuhari_station.json", 11),
 }
+
+# Previous pilot stations (old Nov-Dec 2024 data) — kept for reference:
+#   ikebukuro=0, nihonbashi=1, shibuya=2, shinjuku=3
 
 SENTIMENT_MODEL = "llm-book/bert-base-japanese-v3-wrime-sentiment"
 EMOTION_MODEL = "patrickramos/bert-base-japanese-v2-wrime-fine-tune"
@@ -207,7 +209,7 @@ def main() -> None:
         frames.append(df)
 
     combined = pd.concat(frames, ignore_index=True)
-    out_name = f"tweet_emotion_scores{'_limit' + str(args.limit) if args.limit else ''}.csv"
+    out_name = f"tweet_emotion_scores_event{'_limit' + str(args.limit) if args.limit else ''}.csv"
     out_path = DATA_DIR / out_name
     combined.to_csv(out_path, index=False, encoding="utf-8-sig")
 
