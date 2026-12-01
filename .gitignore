@@ -33,6 +33,7 @@ processed_data.csv
 # New hourly crowd dataset (14 stations, Jul-Oct 2026) + its consolidation.
 # Raw replaceable input; kept outside git per the datasets-stay-out policy.
 new_data/
+new_crowd_data/
 new_data_processed.csv
 
 # --- Social media raw data (large, ToS/privacy; reproduce via input_*.json) -
@@ -42,6 +43,10 @@ tweets_*.json
 tweets_all.csv
 Social Media Data/test*.json
 Social Media Data/raw/
+# v3 raw Apify exports keep their download names (新横浜A.json ...), which the
+# tweets_*.json rule does not catch (~1.2 GB, files >100 MB). Cleaned copies in
+# data_v3_clean/ are tweets_*.json (ignored above); cleaning_report.csv is tracked.
+Social Media Data/data_v3/
 
 # NOTE: Social Media Data/input_*.json (Apify query configs) ARE tracked —
 # they are the recipe needed to reproduce collection.

@@ -1,0 +1,25 @@
+[12-02 05:54:56] start 10 jobs x 1 threads
+[12-02 05:54:56] launched h01/off (pid 42220)
+[12-02 05:54:56] launched h01/volume (pid 24676)
+[12-02 05:54:56] launched h01/polarity (pid 39124)
+[12-02 05:54:56] launched h01/emotion8 (pid 42944)
+[12-02 05:54:56] launched h01/both (pid 2268)
+[12-02 05:54:56] launched h03/off (pid 40104)
+[12-02 05:54:56] launched h03/volume (pid 41032)
+[12-02 05:54:56] launched h03/polarity (pid 33724)
+[12-02 05:54:56] launched h03/emotion8 (pid 41832)
+[12-02 05:54:56] launched h03/both (pid 7072)
+[12-02 06:21:26] finished h01/off in 26 min
+[12-02 06:21:36] finished h01/volume in 27 min
+[12-02 06:21:37] finished h01/polarity in 27 min
+[12-02 06:21:51] finished h01/emotion8 in 27 min
+[12-02 06:21:51] finished h01/both in 27 min
+[12-02 06:21:51] finished h03/off in 27 min
+[12-02 06:21:51] finished h03/volume in 27 min
+[12-02 06:21:51] finished h03/polarity in 27 min
+[12-02 06:21:51] finished h03/emotion8 in 27 min
+[12-02 06:21:51] finished h03/both in 27 min
+[12-02 06:21:54] merged h01: 220800 rows
+[12-02 06:21:55] merged h03: 220800 rows
+[12-02 06:21:57] RESULTS.md written
+[12-02 06:21:57] all done

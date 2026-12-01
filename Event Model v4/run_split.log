@@ -1,0 +1,19 @@
+[12-02 04:23:19] start 7 jobs x 2 threads: [('A_all', 'off'), ('A_all', 'polarity'), ('A_all', 'emotion8'), ('A_all', 'both'), ('A_exact', 'polarity'), ('A_exact', 'emotion8'), ('A_exact', 'both')]
+[12-02 04:23:19] launched A_all/off (pid 30016)
+[12-02 04:23:19] launched A_all/polarity (pid 31044)
+[12-02 04:23:19] launched A_all/emotion8 (pid 38384)
+[12-02 04:23:19] launched A_all/both (pid 37352)
+[12-02 04:23:19] launched A_exact/polarity (pid 42524)
+[12-02 04:23:19] launched A_exact/emotion8 (pid 42160)
+[12-02 04:23:19] launched A_exact/both (pid 37184)
+[12-02 04:43:29] finished A_all/off in 20 min
+[12-02 04:43:32] finished A_all/polarity in 20 min
+[12-02 04:43:40] finished A_all/emotion8 in 20 min
+[12-02 04:43:40] finished A_all/both in 20 min
+[12-02 04:43:40] finished A_exact/polarity in 20 min
+[12-02 04:43:40] finished A_exact/emotion8 in 20 min
+[12-02 04:43:41] finished A_exact/both in 20 min
+[12-02 04:43:45] merged A_all: 176640 rows
+[12-02 04:43:45] merged A_exact: 176640 rows
+[12-02 04:43:47] RESULTS.md written
+[12-02 04:43:47] all done

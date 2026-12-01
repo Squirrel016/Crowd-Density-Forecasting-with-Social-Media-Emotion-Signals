@@ -1,0 +1,4 @@
+PREDICTION_HORIZON=1
+  [polarity] Aug: 1488 samples x 10 seeds done
+  [polarity] Sep: 1440 samples x 10 seeds done
+  [polarity] Oct: 1488 samples x 10 seeds done

@@ -2,11 +2,19 @@
 Preprocess the new per-station-day crowd files in new_data/ into a single
 hourly table compatible with the modeling pipeline.
 
-Each source file "<station>　<M>月<D>日10時−11時.csv" holds a 24-hour curve that
-runs from D 11:00 to (D+1) 10:00 (verified continuous across consecutive days):
-    hour_label 11..23  -> date D,     11:00..23:00
-    hour_label 24      -> date D+1,    00:00
-    hour_label 1..10   -> date D+1,    01:00..10:00
+Each source file "<station>　<M>月<D>日10時−11時.csv" is named after the time the
+data was DOWNLOADED (D, 10-11h) and holds the 24 hours that END there, i.e. it runs
+from (D-1) 11:00 to D 10:00:
+    hour_label 11..23  -> date D-1,   11:00..23:00
+    hour_label 24      -> date D,     00:00
+    hour_label 1..10   -> date D,     01:00..10:00
+
+Correction 2026-12-02: earlier versions mapped the file to D 11:00 .. (D+1) 10:00,
+which put every row exactly 24 h too late. Both mappings are continuous across
+consecutive files, so the continuity check could not catch it. The data owner
+confirmed the "download time = end of window" meaning, and the official venue
+calendars agree (ZOZO Marine night games show up on the game day only with this
+mapping; with the old one they appeared the day after).
 
 Output: new_data_processed.csv with the same schema as the baseline's
 processed_data.csv (datetime, station_name[int], population, hour_of_day,
@@ -22,7 +30,11 @@ from pathlib import Path
 import pandas as pd
 
 PROJECT_DIR = Path(__file__).parent
-SRC_DIR = PROJECT_DIR / "new_data"
+# Raw folder was renamed new_data -> new_crowd_data (2026-12); accept either.
+SRC_DIR = next(
+    (p for p in (PROJECT_DIR / "new_crowd_data", PROJECT_DIR / "new_data") if p.is_dir()),
+    PROJECT_DIR / "new_crowd_data",
+)
 OUT_PATH = PROJECT_DIR / "new_data_processed.csv"
 MAPPING_PATH = PROJECT_DIR / "station_mapping.csv"
 
@@ -37,12 +49,15 @@ def parse_hour(label: str) -> int:
 
 
 def row_datetime(base: date, hour: int) -> pd.Timestamp:
-    """Map an in-file hour label to its real timestamp (see module docstring)."""
-    if 11 <= hour <= 23:
-        return pd.Timestamp(base) + pd.Timedelta(hours=hour)
-    # hour == 24 -> next-day 00:00; hours 1..10 -> next-day 01:00..10:00
+    """Map an in-file hour label to its real timestamp (see module docstring).
+
+    `base` is the date in the file name (download day D).
+    """
+    if 11 <= hour <= 23:  # previous day, 11:00..23:00
+        return pd.Timestamp(base - timedelta(days=1)) + pd.Timedelta(hours=hour)
+    # hour == 24 -> D 00:00; hours 1..10 -> D 01:00..10:00
     offset = 0 if hour == 24 else hour
-    return pd.Timestamp(base + timedelta(days=1)) + pd.Timedelta(hours=offset)
+    return pd.Timestamp(base) + pd.Timedelta(hours=offset)
 
 
 def load_all() -> pd.DataFrame:

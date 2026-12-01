@@ -16,8 +16,8 @@ Station tweet dumps collected via Apify (Social Media Data folder).
 
 Output
 ------
-Data/scores_<station>.csv      per-station checkpoint (resumable)
-Data/tweet_emotion_scores.csv  combined per-tweet emotion table
+Data/scores_<batch>.csv        per-batch checkpoint (resumable)
+Data/<COMBINED_NAME>.csv       combined per-tweet emotion table
 
 Usage
 -----
@@ -42,12 +42,25 @@ PROJECT_DIR = Path(__file__).parent
 DATA_DIR = PROJECT_DIR / "Data"
 TWEETS_DIR = PROJECT_DIR.parent / "Social Media Data"
 
-# station -> (tweet dump file, station_id matching new_data_processed.csv / station_mapping.csv)
-# Event-driven stations from the new (Jul-Oct 2026) data; see station_mapping.csv.
+# batch -> (cleaned tweet file, station_id matching new_data_processed.csv / station_mapping.csv)
+# v3 collection (2026-06-30..10-31, collected 2026-12-01, cleaned by
+# Social Media Data/clean_v3.py). Scheme letters: A station keyword,
+# B venue names, C area name + event words. 8 = Shin-Yokohama, 11 = Kaihin-Makuhari.
 STATION_FILES = {
-    "shinyokohama": ("tweets_shinyokohama_station.json", 8),
-    "kaihinmakuhari": ("tweets_kaihinmakuhari_station.json", 11),
+    "shinyokohama_A": ("data_v3_clean/tweets_shinyokohama_A_station.json", 8),
+    "shinyokohama_B": ("data_v3_clean/tweets_shinyokohama_B_venue.json", 8),
+    "shinyokohama_C": ("data_v3_clean/tweets_shinyokohama_C_event.json", 8),
+    "kaihinmakuhari_A": ("data_v3_clean/tweets_kaihinmakuhari_A_station.json", 11),
+    "kaihinmakuhari_B": ("data_v3_clean/tweets_kaihinmakuhari_B_venue.json", 11),
+    "kaihinmakuhari_C": ("data_v3_clean/tweets_kaihinmakuhari_C_event.json", 11),
 }
+# Combined output name; distinct per collection so earlier results are never overwritten.
+COMBINED_NAME = "tweet_emotion_scores_v3"
+
+# Previous runs, kept for reference:
+#   2026-10 event stations (old dumps, up to 10-20) -> tweet_emotion_scores_event.csv
+#     "shinyokohama": ("tweets_shinyokohama_station.json", 8),
+#     "kaihinmakuhari": ("tweets_kaihinmakuhari_station.json", 11),
 
 # Previous pilot stations (old Nov-Dec 2024 data) — kept for reference:
 #   ikebukuro=0, nihonbashi=1, shibuya=2, shinjuku=3
@@ -99,6 +112,8 @@ def load_station_tweets(station: str, filename: str, station_id: int) -> pd.Data
             "reply_count": df.get("replyCount"),
             "quote_count": df.get("quoteCount"),
             "view_count": df.get("viewCount"),
+            # exact keyword hit flag added by Social Media Data/clean_v3.py (None for older dumps)
+            "exact_match": df.get("exactMatch"),
         }
     )
     out["clean_text"] = out["text"].map(clean_text)
@@ -209,7 +224,7 @@ def main() -> None:
         frames.append(df)
 
     combined = pd.concat(frames, ignore_index=True)
-    out_name = f"tweet_emotion_scores_event{'_limit' + str(args.limit) if args.limit else ''}.csv"
+    out_name = f"{COMBINED_NAME}{'_limit' + str(args.limit) if args.limit else ''}.csv"
     out_path = DATA_DIR / out_name
     combined.to_csv(out_path, index=False, encoding="utf-8-sig")
 

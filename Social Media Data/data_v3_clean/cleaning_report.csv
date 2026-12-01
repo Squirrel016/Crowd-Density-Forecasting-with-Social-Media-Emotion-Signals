@@ -1,0 +1,7 @@
+﻿raw_file,output,raw_items,non_tweet,duplicates,out_of_range,kept,exact_match,exact_pct
+新横浜A.json,tweets_shinyokohama_A_station.json,17923,0,0,144,17779,4056,22.8
+新横浜B.json,tweets_shinyokohama_B_venue.json,23744,0,0,221,23523,18097,76.9
+新横浜C.json,tweets_shinyokohama_C_event.json,18571,0,0,295,18276,3699,20.2
+海浜幕張A.json,tweets_kaihinmakuhari_A_station.json,11665,2,5319,99,6245,3301,52.9
+海浜幕張B.json,tweets_kaihinmakuhari_B_venue.json,22090,0,0,248,21842,20785,95.2
+海浜幕張C.json,tweets_kaihinmakuhari_C_event.json,3144,8,0,239,2897,1298,44.8

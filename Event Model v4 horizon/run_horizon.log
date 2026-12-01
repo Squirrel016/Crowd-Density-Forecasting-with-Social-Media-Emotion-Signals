@@ -1,0 +1,39 @@
+[12-02 04:56:48] start 16 jobs x 1 threads
+[12-02 04:56:48] launched h01/off (pid 37804)
+[12-02 04:56:48] launched h01/polarity (pid 39108)
+[12-02 04:56:48] launched h01/emotion8 (pid 36592)
+[12-02 04:56:48] launched h01/both (pid 40688)
+[12-02 04:56:48] launched h03/off (pid 41788)
+[12-02 04:56:48] launched h03/polarity (pid 40104)
+[12-02 04:56:48] launched h03/emotion8 (pid 27080)
+[12-02 04:56:48] launched h03/both (pid 39416)
+[12-02 04:56:48] launched h06/off (pid 24368)
+[12-02 04:56:48] launched h06/polarity (pid 28360)
+[12-02 04:56:48] launched h06/emotion8 (pid 36012)
+[12-02 04:56:48] launched h06/both (pid 42796)
+[12-02 04:56:48] launched h12/off (pid 42820)
+[12-02 04:56:48] launched h12/polarity (pid 41072)
+[12-02 04:56:48] launched h12/emotion8 (pid 26428)
+[12-02 04:56:48] launched h12/both (pid 42848)
+[12-02 05:28:53] finished h01/off in 32 min
+[12-02 05:28:53] finished h01/polarity in 32 min
+[12-02 05:29:12] finished h01/emotion8 in 32 min
+[12-02 05:29:12] finished h01/both in 32 min
+[12-02 05:29:12] finished h03/off in 32 min
+[12-02 05:29:12] finished h03/polarity in 32 min
+[12-02 05:29:12] finished h03/emotion8 in 32 min
+[12-02 05:29:12] finished h03/both in 32 min
+[12-02 05:29:12] finished h06/off in 32 min
+[12-02 05:29:12] finished h06/polarity in 32 min
+[12-02 05:29:12] finished h06/emotion8 in 32 min
+[12-02 05:29:12] finished h06/both in 32 min
+[12-02 05:29:12] finished h12/off in 32 min
+[12-02 05:29:12] finished h12/polarity in 32 min
+[12-02 05:29:12] finished h12/emotion8 in 32 min
+[12-02 05:29:12] finished h12/both in 32 min
+[12-02 05:29:15] merged h01: 176640 rows
+[12-02 05:29:16] merged h03: 176640 rows
+[12-02 05:29:17] merged h06: 176640 rows
+[12-02 05:29:18] merged h12: 176640 rows
+[12-02 05:29:20] RESULTS.md written
+[12-02 05:29:20] all done

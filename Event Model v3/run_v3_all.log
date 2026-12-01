@@ -1,0 +1,20 @@
+[12-02 01:43:15] start: ['A_all', 'A_exact', 'B_all', 'B_exact', 'C_all', 'C_exact'] | workers=6 threads=2
+[12-02 01:43:15] launched A_all (pid 35360)
+[12-02 01:43:15] launched A_exact (pid 37028)
+[12-02 01:43:15] launched B_all (pid 40164)
+[12-02 01:43:15] launched B_exact (pid 33836)
+[12-02 01:43:15] launched C_all (pid 36804)
+[12-02 01:43:15] launched C_exact (pid 23764)
+[12-02 02:58:35] finished C_all in 75 min
+[12-02 02:58:37] RESULTS.md updated
+[12-02 02:58:37] finished C_exact in 75 min
+[12-02 02:58:39] RESULTS.md updated
+[12-02 02:58:59] finished A_all in 76 min
+[12-02 02:59:02] RESULTS.md updated
+[12-02 02:59:02] finished A_exact in 76 min
+[12-02 02:59:04] RESULTS.md updated
+[12-02 02:59:04] finished B_all in 76 min
+[12-02 02:59:07] RESULTS.md updated
+[12-02 02:59:07] finished B_exact in 76 min
+[12-02 02:59:09] RESULTS.md updated
+[12-02 02:59:09] all done; failed=[]

@@ -1,0 +1,161 @@
+<title>A 方案结果汇总</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; setup → takeaways → per-variant tables (event days first) → method note */
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --fg:#1c2329; --muted:#5d6872; --line:#dde2e6;
+  --accent:#1f5f7a; --good:#1e7a4f; --good-bg:#e3f3ea; --bad:#a3402f; --bad-bg:#f8e6e2;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13181c; --surface:#1a2026; --fg:#e4e8eb; --muted:#97a2ab; --line:#2c353d;
+  --accent:#7fbcd6; --good:#6fcf9b; --good-bg:#18352a; --bad:#e8907e; --bad-bg:#3a2320; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13181c; --surface:#1a2026; --fg:#e4e8eb; --muted:#97a2ab; --line:#2c353d;
+  --accent:#7fbcd6; --good:#6fcf9b; --good-bg:#18352a; --bad:#e8907e; --bad-bg:#3a2320; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.65}
+.wrap{max-width:1040px;margin:0 auto;padding-block:40px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:36px}
+h1{font-size:28px;margin:0;text-wrap:balance}
+h2{font-size:21px;margin:0;text-wrap:balance}
+h3{font-size:16px;margin:0 0 8px;font-weight:500}
+.sub{color:var(--muted);margin:6px 0 0}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 24px;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.setup div{min-width:0}
+.setup dt{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.setup dd{margin:0;font-weight:500}
+ul.take{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:68ch}
+section{display:flex;flex-direction:column;gap:20px}
+.grid{display:grid;grid-template-columns:1fr;gap:22px}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:760px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:500;background:var(--bg)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--sans);font-weight:500}
+.d{color:var(--muted)}
+.p{border-radius:4px;padding:1px 6px}
+.sig{background:var(--good-bg);color:var(--good);font-weight:500}
+.worse{color:var(--bad)}
+.base td{color:var(--muted)}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;max-width:none}
+.note p{margin:0 0 8px;max-width:72ch}
+.note p:last-child{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+code{font-family:var(--mono);font-size:.92em}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>A 方案结果汇总（站名关键词）</h1>
+    <p class="sub">v3 数据 · 24 小时前预测 · 新横滨站 / 海滨幕张站 · 组会用</p>
+  </header>
+
+  <dl class="setup">
+    <div><dt>社交媒体数据</dt><dd>X 推文，关键词「新横浜駅」「海浜幕張駅」</dd></div>
+    <div><dt>两种数据范围</dt><dd>all：全部推文；exact：正文含完整站名</dd></div>
+    <div><dt>预测任务</dt><dd>用过去 24 小时人流 + 情绪，预测 24 小时后的人流</dd></div>
+    <div><dt>测试方式</dt><dd>滚动验证，分别测试 2026 年 8、9、10 月</dd></div>
+    <div><dt>重复次数</dt><dd>10 个随机种子（42–51），每次 50 epoch</dd></div>
+    <div><dt>活动日定义</dt><dd>当日峰值 ≥ 该站 p80；每站 19 个活动日、73 个平常日</dd></div>
+  </dl>
+
+  <section>
+    <h2>要点</h2>
+    <ul class="take">
+      <li><b>海滨幕张活动日</b>：加入情绪后误差显著下降。A_all 的 emotion8 MAE −10.5%（p=0.001），A_exact 三种模式都约 −10%（p=0.002）。</li>
+      <li><b>新横滨</b>：所有模式都没有改善，活动日和平常日误差都略有上升。</li>
+      <li><b>海滨幕张平常日</b>：polarity 和 emotion8 也有 4–8% 的显著改善，和之前「平常日无影响」的结论不同，需要谨慎解读。</li>
+    </ul>
+  </section>
+
+  <div class="legend">
+    <span>Δ = 相对 off（不加情绪的基线，同一组种子）的变化</span>
+    <span><span class="p sig">p&lt;0.05</span> 显著改善</span>
+    <span><span class="worse">红色 Δ</span> = 误差变大</span>
+    <span>胜出天数 = 10 个种子平均后，MAE 比 off 小的天数</span>
+  </div>
+
+  <div id="out"></div>
+
+  <section class="note">
+    <h2>T 检验说明</h2>
+    <p><b>方法</b>：单侧配对 t 检验。同一个随机种子下，有情绪与无情绪的模型使用相同的初始化和数据顺序，因此按种子一一配对，共 10 对 MAE（或 RMSE）。</p>
+    <p><b>假设</b>：H1 = 加入情绪后误差更小。p &lt; 0.05 视为显著改善。p 接近 1 表示误差反而变大，并不表示「显著无差异」。</p>
+    <p><b>局限</b>：按种子配对检验的是模型训练随机性下的稳定性，不检验换一批日期是否仍然成立。后者目前用「胜出天数」作参考。每站只有 19 个活动日，且同时比较了多个模式，单个 p≈0.01–0.05 不宜过度解读。</p>
+  </section>
+</div>
+
+<script>
+const MODES=["off","polarity","emotion8","both"];
+// [MAE, MAEsd, dMAE, pMAE, RMSE, RMSEsd, dRMSE, pRMSE, MAPE, R2, won]  — numbers copied from RESULTS.md
+const D={
+ A_all:{
+  title:"A_all — 全部推文",
+  "新横滨|活动日":[[591.5,52.3,null,null,899.9,41.3,null,null,7.55,0.9626,null],
+    [639.8,112.0,9.6,"0.844",929.9,124.8,3.9,"0.723",8.05,0.9595,"6/19"],
+    [617.0,88.6,5.8,"0.728",911.9,109.2,1.9,"0.602",7.45,0.9612,"8/19"],
+    [630.7,93.2,7.4,"0.858",942.6,108.0,5.0,"0.852",7.77,0.9586,"5/19"]],
+  "海滨幕张|活动日":[[1030.2,57.4,null,null,1667.0,72.2,null,null,23.01,0.8029,null],
+    [986.2,47.3,-4.1,"0.025",1567.1,73.9,-5.9,"0.003",23.25,0.8258,"15/19"],
+    [918.7,35.6,-10.5,"0.001",1487.7,64.7,-10.5,"<0.001",22.14,0.8430,"15/19"],
+    [950.0,58.0,-7.6,"0.004",1532.5,74.7,-7.9,"0.001",23.34,0.8334,"14/19"]],
+  "新横滨|平常日":[[717.5,33.7,null,null,1257.5,40.1,null,null,11.38,0.8742,null],
+    [749.3,34.9,4.6,"0.982",1308.2,45.1,4.1,"0.991",11.92,0.8639,"29/73"],
+    [771.3,81.3,7.5,"0.979",1347.2,103.3,7.1,"0.996",12.15,0.8550,"26/73"],
+    [770.7,41.8,7.8,"0.985",1332.4,65.5,6.1,"0.983",12.15,0.8586,"28/73"]],
+  "海滨幕张|平常日":[[500.5,24.3,null,null,794.5,23.5,null,null,21.97,0.9108,null],
+    [458.4,16.6,-8.3,"<0.001",753.3,29.7,-5.1,"0.003",19.86,0.9197,"48/73"],
+    [463.6,19.6,-7.1,"0.005",757.3,23.4,-4.6,"0.006",21.16,0.9189,"46/73"],
+    [487.1,30.4,-2.4,"0.194",795.7,39.8,0.3,"0.531",21.64,0.9104,"43/73"]]
+ },
+ A_exact:{
+  title:"A_exact — 只保留正文含完整站名的推文",
+  "新横滨|活动日":[[591.5,52.3,null,null,899.9,41.3,null,null,7.55,0.9626,null],
+    [635.5,116.2,8.8,"0.820",913.9,144.8,2.1,"0.601",7.79,0.9607,"9/19"],
+    [720.9,97.0,23.0,"0.996",1062.4,171.4,18.3,"0.991",8.39,0.9468,"9/19"],
+    [744.9,117.9,27.6,"0.995",1067.0,118.7,19.0,"0.998",8.96,0.9470,"5/19"]],
+  "海滨幕张|活动日":[[1030.2,57.4,null,null,1667.0,72.2,null,null,23.01,0.8029,null],
+    [927.4,47.6,-9.7,"0.002",1471.7,57.4,-11.5,"<0.001",22.90,0.8465,"13/19"],
+    [925.4,44.5,-9.8,"0.002",1471.4,71.9,-11.5,"<0.001",22.62,0.8464,"12/19"],
+    [924.8,50.6,-9.9,"0.002",1482.4,69.7,-10.8,"<0.001",23.31,0.8441,"12/19"]],
+  "新横滨|平常日":[[717.5,33.7,null,null,1257.5,40.1,null,null,11.38,0.8742,null],
+    [760.7,34.2,6.1,"0.999",1341.3,52.2,6.7,"0.999",12.07,0.8569,"29/73"],
+    [773.7,54.1,7.8,"0.999",1364.6,79.6,8.5,"1.000",12.16,0.8516,"28/73"],
+    [774.9,52.7,8.3,"0.989",1334.1,70.8,6.2,"0.992",12.14,0.8582,"21/73"]],
+  "海滨幕张|平常日":[[500.5,24.3,null,null,794.5,23.5,null,null,21.97,0.9108,null],
+    [476.0,19.1,-4.7,"0.012",785.0,41.6,-1.1,"0.276",20.77,0.9127,"40/73"],
+    [478.5,24.7,-4.2,"0.036",774.6,28.7,-2.4,"0.062",20.94,0.9152,"43/73"],
+    [508.2,38.3,1.8,"0.686",828.8,54.9,4.4,"0.954",22.17,0.9026,"32/73"]]
+ }
+};
+const f1=x=>x.toFixed(1), sgn=x=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(1)+"%";
+const sig=p=>p&&(p.startsWith("<")||parseFloat(p)<0.05);
+function pcell(p){return p?`<span class="p ${sig(p)?"sig":""}">${p}</span>`:"—"}
+function dcell(d){return d===null?"":` <span class="${d>0?"worse":"d"}">(${sgn(d)})</span>`}
+function table(rows){
+  let h=`<div class="tbl"><table><thead><tr><th>Mode</th><th>MAE（Δ）</th><th>p (MAE)</th><th>RMSE（Δ）</th><th>p (RMSE)</th><th>MAPE</th><th>R²</th><th>胜出天数</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    h+=`<tr class="${i?"":"base"}"><td>${MODES[i]}</td><td>${f1(r[0])} ± ${f1(r[1])}${dcell(r[2])}</td><td>${pcell(r[3])}</td>`+
+       `<td>${f1(r[4])} ± ${f1(r[5])}${dcell(r[6])}</td><td>${pcell(r[7])}</td><td>${r[8].toFixed(2)}%</td><td>${r[9].toFixed(4)}</td><td>${r[10]||"—"}</td></tr>`;
+  });
+  return h+"</tbody></table></div>";
+}
+let html="";
+for(const v of ["A_all","A_exact"]){
+  html+=`<section><h2>${D[v].title}</h2><div class="grid">`;
+  for(const k of ["海滨幕张|活动日","新横滨|活动日","海滨幕张|平常日","新横滨|平常日"]){
+    const [st,day]=k.split("|");
+    html+=`<div><h3>${st} · ${day}</h3>${table(D[v][k])}</div>`;
+  }
+  html+="</div></section>";
+}
+document.getElementById("out").innerHTML=html;
+document.getElementById("out").style.cssText="display:flex;flex-direction:column;gap:36px";
+</script>

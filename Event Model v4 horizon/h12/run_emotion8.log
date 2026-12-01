@@ -1,0 +1,4 @@
+PREDICTION_HORIZON=12
+  [emotion8] Aug: 1488 samples x 10 seeds done
+  [emotion8] Sep: 1440 samples x 10 seeds done
+  [emotion8] Oct: 1488 samples x 10 seeds done

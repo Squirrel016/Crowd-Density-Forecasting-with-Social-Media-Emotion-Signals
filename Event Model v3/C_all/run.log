@@ -1,0 +1,45 @@
+Device: cpu | 10 seeds
+  [off] Aug: 1488 samples x 10 seeds done
+  [off] Sep: 1440 samples x 10 seeds done
+  [off] Oct: 1488 samples x 10 seeds done
+  [polarity] Aug: 1488 samples x 10 seeds done
+  [polarity] Sep: 1440 samples x 10 seeds done
+  [polarity] Oct: 1488 samples x 10 seeds done
+  [emotion8] Aug: 1488 samples x 10 seeds done
+  [emotion8] Sep: 1440 samples x 10 seeds done
+  [emotion8] Oct: 1488 samples x 10 seeds done
+  [both] Aug: 1488 samples x 10 seeds done
+  [both] Sep: 1440 samples x 10 seeds done
+  [both] Oct: 1488 samples x 10 seeds done
+
+========================================================================
+kaihinmakuhari  —  EVENT days  (10 seeds)
+========================================================================
+  off  MAE :  1030.2 +/- 57.4
+  polarity  MAE= 1062.9 +/- 40.8    +3.4% +/-  5.4  paired-t p=0.9595  days 10/19
+  emotion8  MAE= 1021.0 +/- 62.5    -0.5% +/-  9.9  paired-t p=0.3901  days 8/19
+  both      MAE= 1016.2 +/- 51.2    -1.0% +/-  8.9  paired-t p=0.3171  days 11/19
+
+========================================================================
+kaihinmakuhari  —  NORMAL days  (10 seeds)
+========================================================================
+  off  MAE :   500.5 +/- 24.3
+  polarity  MAE=  463.4 +/- 20.0    -7.3% +/-  4.0  paired-t p=0.000217  days 42/73
+  emotion8  MAE=  503.1 +/- 28.6    +0.8% +/-  7.7  paired-t p=0.5833  days 32/73
+  both      MAE=  515.7 +/- 26.2    +3.3% +/-  7.7  paired-t p=0.8701  days 30/73
+
+========================================================================
+shinyokohama  —  EVENT days  (10 seeds)
+========================================================================
+  off  MAE :   591.5 +/- 52.3
+  polarity  MAE=  586.4 +/- 69.5    +0.2% +/- 17.3  paired-t p=0.4397  days 12/19
+  emotion8  MAE=  704.3 +/- 68.6   +20.3% +/- 19.0  paired-t p=0.9966  days 4/19
+  both      MAE=  613.5 +/- 75.3    +4.6% +/- 15.9  paired-t p=0.7565  days 10/19
+
+========================================================================
+shinyokohama  —  NORMAL days  (10 seeds)
+========================================================================
+  off  MAE :   717.5 +/- 33.7
+  polarity  MAE=  742.6 +/- 38.5    +3.6% +/-  6.1  paired-t p=0.9513  days 30/73
+  emotion8  MAE=  759.3 +/- 83.0    +5.7% +/-  8.9  paired-t p=0.9613  days 19/73
+  both      MAE=  764.5 +/- 52.1    +6.9% +/- 10.5  paired-t p=0.9635  days 23/73
