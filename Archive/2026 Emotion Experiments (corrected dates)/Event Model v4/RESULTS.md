@@ -1,4 +1,4 @@
-# Event Model v3 — results
+# Event Model v4 — results
 
 24h-ahead, walk-forward folds (test Aug / Sep / Oct 2026), 10 seeds × 4 modes, 50 epochs.
 Δ and p are vs `off` (no-emotion baseline, same seeds); p = one-sided paired t-test over seeds; **bold** = p < 0.05. Event day = daily peak ≥ station p80.
