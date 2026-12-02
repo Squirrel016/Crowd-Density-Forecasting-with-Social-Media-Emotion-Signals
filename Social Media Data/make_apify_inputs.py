@@ -21,7 +21,8 @@ Paste each file's content into Apify's tweet-scraper "JSON" input, export the
 dataset as JSON and save it as Social Media Data/tweets_<same stem>.json
 (e.g. input_shinyokohama_A_station.json -> tweets_shinyokohama_A_station.json).
 
-Output: collection_2607-2610/input_<station>_<scheme>.json
+Output: collection_v3/input_<station>_<scheme>.json
+(schemes B and C are archived in Archive/2026 Old Tweets and Emotion Scores, with the original version of this script)
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ from pathlib import Path
 
 START = date(2026, 6, 30)
 END = date(2026, 10, 31)  # last slice: since:10-31 until:11-01
-OUT_DIR = Path(__file__).parent / "collection_2607-2610"
+OUT_DIR = Path(__file__).parent / "collection_v3"
 
 EVENT_WORDS = (
     "(ライブ OR 公演 OR 参戦 OR 現地 OR 開演 OR 終演 OR 物販 OR グッズ OR 遠征 "
@@ -42,11 +43,7 @@ EVENT_WORDS = (
 BATCHES: dict[str, tuple[str, int]] = {
     # file stem: (query core, maxItems safety cap; billing is per tweet actually returned)
     "shinyokohama_A_station": ("新横浜駅", 40000),
-    "shinyokohama_B_venue": ("(横浜アリーナ OR 横アリ OR 日産スタジアム OR 日産スタ)", 30000),
-    "shinyokohama_C_event": (f"新横浜 {EVENT_WORDS}", 50000),
     "kaihinmakuhari_A_station": ("海浜幕張駅", 15000),
-    "kaihinmakuhari_B_venue": ("(幕張メッセ OR ZOZOマリンスタジアム OR ZOZOマリン)", 30000),
-    "kaihinmakuhari_C_event": (f"海浜幕張 {EVENT_WORDS}", 30000),
 }
 
 

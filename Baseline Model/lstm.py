@@ -10,7 +10,8 @@ training rows are passed in, so the training boundary can be corrected:
           batch 32, 50 epochs
 The only implementation change is speed: rows are scaled once instead of one by one. The
 random numbers are drawn in the same order as in v4 (same DataLoader calls), so with the old
-boundary it must reproduce the v4 predictions; run_step6_batch1.py checks this.
+boundary it must reproduce the v4 predictions (checked in Archive/2026 Baseline Development,
+run_step6_batch1.py). The frozen baselines use L0, L3 and L6 (run_baselines.py).
 
 Later versions (each adds one change; see VERSIONS):
   L1  number of epochs chosen on a chronological validation block, then refit on all known rows

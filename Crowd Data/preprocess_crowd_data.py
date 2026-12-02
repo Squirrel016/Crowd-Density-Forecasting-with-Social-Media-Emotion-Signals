@@ -1,5 +1,5 @@
 """
-Preprocess the new per-station-day crowd files in new_data/ into a single
+Preprocess the per-station-day crowd files in raw/ into a single
 hourly table compatible with the modeling pipeline.
 
 Each source file "<station>　<M>月<D>日10時−11時.csv" is named after the time the
@@ -16,7 +16,7 @@ confirmed the "download time = end of window" meaning, and the official venue
 calendars agree (ZOZO Marine night games show up on the game day only with this
 mapping; with the old one they appeared the day after).
 
-Output: new_data_processed.csv with the same schema as the baseline's
+Output: crowd_hourly.csv (written next to this script) with the same schema as the baseline's
 processed_data.csv (datetime, station_name[int], population, hour_of_day,
 day_of_week, is_fake, was_missing), plus station_mapping.csv for readability.
 """
@@ -30,12 +30,8 @@ from pathlib import Path
 import pandas as pd
 
 PROJECT_DIR = Path(__file__).parent
-# Raw folder was renamed new_data -> new_crowd_data (2026-12); accept either.
-SRC_DIR = next(
-    (p for p in (PROJECT_DIR / "new_crowd_data", PROJECT_DIR / "new_data") if p.is_dir()),
-    PROJECT_DIR / "new_crowd_data",
-)
-OUT_PATH = PROJECT_DIR / "new_data_processed.csv"
+SRC_DIR = PROJECT_DIR / "raw"
+OUT_PATH = PROJECT_DIR / "crowd_hourly.csv"
 MAPPING_PATH = PROJECT_DIR / "station_mapping.csv"
 
 YEAR = 2026  # filenames carry no year; affects day_of_week. Change if wrong.

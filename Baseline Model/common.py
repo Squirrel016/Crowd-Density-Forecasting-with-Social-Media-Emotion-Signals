@@ -3,7 +3,7 @@ Shared data access and split rules for every model in the comparison
 (LightGBM, LSTM, naive methods). One definition of the data, holidays and folds,
 so all models are trained and scored on exactly the same targets.
 
-Data   : corrected hourly crowd table ../new_data_processed.csv (preprocess_new_data.py,
+Data   : corrected hourly crowd table ../Crowd Data/crowd_hourly.csv (preprocess_crowd_data.py,
          date fix of 2026-12-02), two event stations re-encoded as
          0 = Shin-Yokohama (新横浜駅周辺), 1 = Kaihin-Makuhari (海浜幕張駅周辺).
 Period : 2026-07-01 00:00 .. 2026-10-31 23:00 (study period).
@@ -20,8 +20,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-CROWD_TABLE = ROOT / "new_data_processed.csv"
-STATION_MAPPING = ROOT / "station_mapping.csv"
+CROWD_TABLE = ROOT / "Crowd Data" / "crowd_hourly.csv"
+STATION_MAPPING = ROOT / "Crowd Data" / "station_mapping.csv"
 
 STUDY_START = pd.Timestamp("2026-07-01 00:00")
 STUDY_END = pd.Timestamp("2026-11-01 00:00")  # exclusive

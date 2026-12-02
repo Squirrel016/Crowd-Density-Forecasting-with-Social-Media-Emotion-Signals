@@ -1,5 +1,5 @@
 """
-Step 2 check (revised): point-in-time features, no model is trained.
+Feature check: point-in-time features, no model is trained.
 
   A. leakage check: for 300 random targets (all months, both stations), corrupt every
      crowd value after the origin O = T - H and recompute ALL features (the reference
@@ -11,7 +11,7 @@ Step 2 check (revised): point-in-time features, no model is trained.
   D. coverage: missing values per feature and month; how often the fallback is used
   E. example on a known event evening (Summer Sonic, 2026-08-15 21:00)
 
-Writes FEATURES_step2.md next to this file.
+Writes Results/feature_check.md.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ MK = 1
 def main() -> None:
     crowd = load_crowd()
     all_rows = crowd[["station_id", "datetime"]]
-    out = ["# 第二步（修订版）：特征与防泄漏检查 / Step 2 (revised): features and leakage checks", "",
+    out = ["# 特征与防泄漏检查 / Features and leakage checks", "",
            f"Horizon H = {HORIZON} h; newest crowd row used = T − {HORIZON}. All reference medians are "
            f"point-in-time (only observations known at the time), fallback (station, day type, hour) → "
            f"(station, hour) → missing, minimum {MIN_REF_OBS} observations per cell. No model is trained.", "",
@@ -122,7 +122,8 @@ def main() -> None:
     out += ["", "## 结论 / Verdict", "",
             "**全部检查通过 / all checks passed.**" if all_ok else "**有检查未通过 / some checks FAILED.**"]
 
-    (HERE / "FEATURES_step2.md").write_text("\n".join(out), encoding="utf-8")
+    (HERE / "Results").mkdir(exist_ok=True)
+    (HERE / "Results" / "feature_check.md").write_text("\n".join(out), encoding="utf-8")
     print("\n".join(out))
 
 

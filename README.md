@@ -1,188 +1,78 @@
-# Crowd-Density Forecasting with Social-Media Emotion Signals
+# 车站周边人流预测 / Crowd forecasting around Japanese stations
 
-An end-to-end research pipeline that tests whether **Japanese social-media emotion**
-improves short-term **crowd-density prediction** at Tokyo train stations. It couples an
-LSTM forecaster with sentiment/emotion features extracted from ~34,000 tweets, and
-evaluates the contribution through a controlled ablation study.
+> **中文**：硕士研究。用逐小时人流预测海浜幕張站（主）和新横浜站（对照）周边 **24 小时后**的人流，检验外部信息（活动日程、天气、社交媒体情绪）能否超过历史规律。
+>
+> **English**: Master's research. Forecasts hourly crowd **24 hours ahead** around Kaihin-Makuhari (main) and Shin-Yokohama (contrast), and tests whether outside information (event calendar, weather, social-media emotion) adds anything beyond historical patterns.
 
-> **Status:** master's research, pilot phase complete. The pilot delivers a rigorous
-> (and honest) negative result that motivates the next research direction — see
-> [Results](#results).
+## 现状 / Status (2026-12-02)
 
----
+| 项目 / Item | 状态 / Status |
+|---|---|
+| 人流数据 / Crowd data | 14 站，2026-06-30 11:00 至 2026-11-30 10:00，日期已修正 / 14 stations, dates corrected |
+| 基准 / Baseline | **已冻结**：LightGBM 残差为主，LSTM L6 / L3 / L0 和历史中位数为对照 / **frozen** |
+| 情绪特征 / Emotion features | 修正日期后没有增益 / no gain after the date fix |
+| 活动日程 / Event calendar | 已收集（可能不完整），**尚未加入模型** / collected (possibly incomplete), not yet in the model |
+| 天气 / Weather | 未开始 / not started |
 
-## What this project demonstrates
+测试集 MAE（8–10 月，92 天；人） / Test MAE (Aug–Oct, 92 days, people):
 
-- **End-to-end ML/NLP pipeline** — data collection → NLP inference → feature
-  engineering → model fusion → multi-seed evaluation, each stage a standalone,
-  cached, reproducible step.
-- **Real-world data-engineering problem solving** — diagnosed and fixed three
-  non-obvious data-collection failures (see [Data collection](#data-collection-highlights)).
-- **Applied Japanese NLP** — deployed two pretrained BERT/WRIME models for
-  Plutchik 8-emotion and sentiment-polarity scoring, with light domain-appropriate
-  text cleaning.
-- **Leakage-safe feature design & rigorous ablation** — emotion enters only the
-  historical window (never the target hour); the "emotion-off" configuration is
-  **byte-identical** to the baseline, so any metric change is attributable to
-  emotion alone.
-- **Honest scientific interpretation** — a null result is analyzed, explained, and
-  turned into a testable next hypothesis rather than hidden.
-
----
-
-## Problem
-
-Crowd density at 4 Tokyo stations (Ikebukuro, Nihonbashi, Shibuya, Shinjuku) is
-recorded hourly (Nov 14 – Dec 16, 2024). A 2-layer LSTM with a station embedding
-predicts next-hour population from a 24-hour window. **Research question:** does
-public social-media emotion carry predictive signal beyond the autoregressive +
-temporal baseline?
-
-## Pipeline
-
-```
- Tweets (Apify)                 Crowd data (hourly, per station)
-      │                                 │
-      ▼                                 │
- [1] Emotion scoring                    │
-     WRIME polarity + 8-emotion BERT    │
-     → per-tweet scores (cached)        │
-      │                                 │
-      ▼                                 │
- [2] Feature aggregation                │
-     (station, hour), causal 6h window  │
-     → hourly emotion features          │
-      │                                 │
-      └───────────────┬─────────────────┘
-                      ▼
- [3] Fusion model (CrowdLSTM + emotion)
-     input-level concatenation, leakage-safe
-                      ▼
- [4] Ablation: off / polarity / emotion8 / both
-     10 seeds → mean ± std
-```
-
-## Data-collection highlights
-
-Collecting hourly-resolved, location-relevant tweets from a general-purpose scraper
-required solving three problems:
-
-| Problem | Root cause | Fix |
-|---|---|---|
-| Tweets clustered in a 2-hour morning band, most hours empty | Scraper paginates newest-first from a UTC day boundary and stops at a ~500 depth; a high-volume keyword never reaches the rest of the day | Narrowed the keyword (`渋谷` → `渋谷駅`) so daily volume fits within the pagination depth → even 24-hour coverage |
-| "Nihonbashi" data 22% contaminated | Tokyo 日本橋 and Osaka 日本橋 (Den Den Town) share identical kanji | Added exclusion terms to the query → contamination dropped to 0.1% |
-| No hourly filtering available | Actor supports date-level filtering only | Collect full days, bucket to the exact hour client-side via each tweet's `createdAt` |
-
-## Fusion architecture
-
-Emotion is fused at the **input level**: each hour's emotion vector is concatenated to
-that hour's population + time features and fed to the same LSTM.
-
-```
-per-hour input = [ population | time (sin/cos) | emotion features | station embedding ]
-                                  → 2-layer LSTM (hidden 64)
-                                  → last hidden state + target-hour time encoding
-                                  → linear → next-hour prediction
-```
-
-**Ablation modes** (identical model, emotion toggled as input channels):
-
-| Mode | Emotion features added | Input dim |
-|---|---|---|
-| `off` | none (= baseline) | 5 |
-| `polarity` | P(positive) + volume + has-tweet | 8 |
-| `emotion8` | 8 Plutchik emotions + volume + has-tweet | 15 |
-| `both` | polarity + 8 emotions + volume + has-tweet | 16 |
-
-## Results
-
-Test-set MAE, mean over 10 seeds:
-
-| Mode | MAE | RMSE | R² | vs. baseline |
+| 模型 / Model | 幕张全部 / MK all | 幕张高峰 29 天 / MK peak | 幕张非高峰 / MK non-peak | 新横浜全部 / SY all |
 |---|---|---|---|---|
-| **off (baseline)** | **1089.7** | **1637.6** | **0.9919** | — |
-| polarity | 1262.6 | 1988.5 | 0.9879 | +15.9% (worse) |
-| emotion8 | 1178.0 | 1783.6 | 0.9903 | +8.1% (within noise) |
-| both | 1369.1 | 2091.4 | 0.9866 | +25.6% (worse) |
+| **LightGBM 残差 / residual** | **541** | 936 | **360** | **534** |
+| LSTM L6 | 582 | 963 | 406 | 535 |
+| LSTM L3（无额外特征 / no extra features） | 583 | **821** | 473 | 720 |
+| LSTM L0 | 593 | 845 | 478 | 692 |
+| 历史中位数 / historical median | 554 | 971 | 362 | 618 |
 
-**Finding:** at these commuter hubs, social-media emotion does **not** improve
-next-hour prediction. Degradation scales with the number of emotion features — the
-signature of features acting as noise, not of poor extraction.
+LightGBM 在幕张比历史中位数好 2.3%，不显著（p=0.27）。高峰日误差仍是非高峰日的约 2.6 倍。8–10 月测试集已看过多次，**不再据此调参**。
+LightGBM beats the median by 2.3 % at Makuhari, not significant. Peak-day error is still about 2.6× the non-peak error. The test months have been viewed many times; **they are no longer used for tuning**.
 
-**Interpretation:** (1) the baseline is near-ceiling (R² = 0.992) — crowd is dominated
-by autoregression and time-of-day, leaving little residual; (2) limited training data
-(~1.5k samples) + extra dimensions promote overfitting; (3) commuter-hub crowds are
-routine-driven, not event/emotion-driven.
+## 文件夹 / Folders
 
-**Why this is useful:** the null result localizes *where* emotion should matter — at
-event-driven venues (stadiums, concert halls) where crowds are less predictable — and
-motivates the next phase: longer prediction horizons and evaluation stratified on
-peak-load (extreme) hours, against a schedule/ticket-based baseline.
+| 文件夹 / Folder | 内容 | Contents |
+|---|---|---|
+| `Crowd Data/` | 原始人流文件 `raw/`、预处理脚本、处理后的总表 `crowd_hourly.csv`、站点对照表 | raw crowd files, preprocessing script, hourly table, station mapping |
+| `Baseline Model/` | 冻结的基准：数据、折、评分、特征、LightGBM、LSTM，以及运行脚本和 `venv` | frozen baseline: data access, folds, scoring, features, LightGBM, LSTM, run script, `venv` |
+| `Event Calendar/` | 幕张的活动日程（ZOZO 球场、幕张展览馆）及抓取脚本 | Makuhari event calendars and the collection script |
+| `Social Media Data/` | 方案 A 推文的采集配置、清洗脚本、原始和清洗后数据 | scheme A tweets: collection configs, cleaning script, raw and cleaned data |
+| `Emotion Analyze Model/` | 推文情绪打分、方案 A 特征、模型说明文档 | tweet emotion scoring, scheme A features, model notes |
+| `Archive/` | 试点、旧实验、开发过程（各有 README） | pilot, old experiments, development history (each with a README) |
 
-## Repository structure
+`Baseline Model/` 内部 / inside:
 
-```
-Baseline Model/          Original LSTM baseline (control; frozen)
-Emotion Analyze Model/   [1] tweet scoring + [2] feature aggregation
-  score_tweets.py              WRIME polarity + 8-emotion inference
-  build_emotion_features_event.py  causal 24h-rolling (station, hour) aggregation
-  emotion_models_reference.md  thesis-oriented model documentation
-Social Media Data/       Apify query configs (input_*.json) + collection script
-preprocess_new_data.py   new_data/ -> new_data_processed.csv (+ station_mapping.csv)
-make_event_subset.py     -> 2-station processed_data.csv per Event Model folder
-Event Model 24h/         Mainline: 24h-ahead event-day eval (emotion vs off)
-Event Model 24h filtered/  same, Shin-Yokohama tweets noise-filtered (best result)
-Event Model 24h venue/     same, Shin-Yokohama re-collected on venue keyword
-Event Model/             1h-ahead variant (exploratory; not the mainline)
-Fusion Model/            Earlier emotion-fused LSTM + ablation runner
-  dataset.py / model.py      leakage-safe fusion, configurable input dim
-  train.py / eval_train.py   --emotion-mode {off,polarity,emotion8,both}
-```
+| 文件 / File | 用途 / Purpose |
+|---|---|
+| `common.py` | 数据读取、折、节假日 / data access, folds, holidays |
+| `features.py`, `check_features.py` | 15 个防泄漏特征及检查 / leakage-safe features and their checks |
+| `evaluate.py`, `naive.py` | 评分、按天配对比较、历史中位数 / scoring, day-level comparison, median |
+| `protocol.py` | 固定的训练、验证、测试规则 / fixed training, validation and test rules |
+| `lgbm.py`, `lstm.py` | 两类模型 / the two model families |
+| `run_baselines.py` | 一条命令重跑冻结的基准 / reruns the frozen baselines |
+| `scaling.py`, `time_encoding.py` | 供 `lstm.py` 使用 / used by `lstm.py` |
+| `Results/baselines/` | 预测与汇总 / predictions and tables |
 
-## Reproducing
+## 运行 / Running
 
-Raw datasets are **not** included — they are large, replaceable, and (for tweets)
-subject to platform ToS/privacy. The repo ships the code, the collection recipe,
-and the small aggregated emotion-feature tables (`emotion_features.csv`, hourly
-means, no tweet text), so the Event Models run once the crowd data is restored.
+大数据（人流表、推文、打分）按 `.gitignore` 不在 git 里。 / Large data is git-ignored.
 
-```bash
-pip install -r "Baseline Model/requirements.txt"
+```powershell
+# 1. 由原始人流文件生成总表 / build the hourly table (needs Crowd Data/raw)
+& "Baseline Model/venv/Scripts/python.exe" "Crowd Data/preprocess_crowd_data.py"
+# 2. 特征检查 / feature and leakage checks
+& "Baseline Model/venv/Scripts/python.exe" "Baseline Model/check_features.py"
+# 3. 重跑基准，约 10 分钟 / rerun the baselines, about 10 minutes
+& "Baseline Model/venv/Scripts/python.exe" "Baseline Model/run_baselines.py"
 ```
 
-**Crowd data (required to run anything).** Place the per-station-day CSVs under
-`new_data/`, then regenerate the processed tables (both are git-ignored and
-rebuilt by these two scripts):
+设置 `PYTHONIOENCODING=utf-8`，以便输出日文文件名。 / Set `PYTHONIOENCODING=utf-8` for Japanese output.
 
-```bash
-python preprocess_new_data.py   # new_data/ -> new_data_processed.csv (+ station_mapping.csv)
-python make_event_subset.py     # -> processed_data.csv in each Event Model folder
-```
+## 重要约定 / Important conventions
 
-**Run the mainline experiment (24h-ahead, event-day, emotion vs no-emotion).**
-`emotion_features.csv` is already in each folder, so this needs only the crowd
-data above:
+- 文件名 `M月D日10時−11時` 的内容是**下载前的 24 小时**（前一天 11:00 至当天 10:00）。 / Raw file names denote the download time; the file holds the 24 h before it.
+- 预测提前 24 小时：预测 T 时刻时，只用 T−24 及以前的行；训练标签也只用当时已知的。 / Only rows up to T−24 are used; training labels must already be known.
+- 假定数据源每整点准时更新，不计发布延迟。 / Assumes an ideal source that updates every hour on the hour.
+- 高峰日标签只用于报告，不用于训练或选择。 / Peak-day labels are used for reporting only.
 
-```bash
-cd "Event Model 24h filtered" && python event_day_eval_sig.py
-```
+## 技术 / Tech
 
-**Rebuild emotion features from scratch (optional).** Only needed to regenerate
-`emotion_features.csv`; requires the raw tweet dumps (`Social Media Data/tweets_*.json`,
-reproduced by running `input_*.json` on Apify's tweet-scraper):
-
-```bash
-python "Emotion Analyze Model/score_tweets.py"
-python "Emotion Analyze Model/build_emotion_features_event.py"
-```
-
-## Tech stack
-
-Python · PyTorch (LSTM) · Hugging Face Transformers (Japanese BERT / WRIME) ·
-scikit-learn · pandas / NumPy · matplotlib · Apify (data collection)
-
----
-
-*Pretrained emotion models: `llm-book/bert-base-japanese-v3-wrime-sentiment`
-(polarity) and `patrickramos/bert-base-japanese-v2-wrime-fine-tune` (8-emotion),
-both fine-tuned on the WRIME Japanese social-media emotion corpus.*
+Python · PyTorch · LightGBM · scikit-learn · pandas / NumPy · Hugging Face Transformers（情绪打分：`llm-book/bert-base-japanese-v3-wrime-sentiment`、`patrickramos/bert-base-japanese-v2-wrime-fine-tune`）· Apify

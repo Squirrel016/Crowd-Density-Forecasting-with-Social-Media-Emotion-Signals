@@ -1,5 +1,6 @@
 """
-Clean the v3 tweet collection (Apify exports in data_v3/, collected 2026-12-01,
+Clean the v3 tweet collection, scheme A (Apify exports in data_v3/, collected 2026-12-01; schemes B and C
+are archived in Archive/2026 Old Tweets and Emotion Scores with the original version of this script;
 queries from make_apify_inputs.py, 2026-06-30 .. 2026-10-31 daily slices).
 
 Steps per file (raw files are never modified):
@@ -40,13 +41,7 @@ EVENT = r"ライブ|公演|参戦|現地|開演|終演|物販|グッズ|遠征|�
 # raw export name -> (output stem, expected query core, exact-match rule)
 FILES: dict[str, tuple[str, str, list[str]]] = {
     "新横浜A.json": ("shinyokohama_A_station", "新横浜駅", [r"新横浜駅"]),
-    "新横浜B.json": ("shinyokohama_B_venue", "(横浜アリーナ OR 横アリ OR 日産スタジアム OR 日産スタ)",
-                     [r"横浜アリーナ|横アリ|日産スタジアム|日産スタ"]),
-    "新横浜C.json": ("shinyokohama_C_event", "新横浜 (ライブ", [r"新横浜", EVENT]),
     "海浜幕張A.json": ("kaihinmakuhari_A_station", "海浜幕張駅", [r"海浜幕張駅"]),
-    "海浜幕張B.json": ("kaihinmakuhari_B_venue", "(幕張メッセ OR ZOZOマリンスタジアム OR ZOZOマリン)",
-                       [r"幕張メッセ|ZOZOマリン"]),
-    "海浜幕張C.json": ("kaihinmakuhari_C_event", "海浜幕張 (ライブ", [r"海浜幕張", EVENT]),
 }
 
 

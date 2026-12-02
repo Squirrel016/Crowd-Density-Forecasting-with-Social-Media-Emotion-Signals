@@ -1,8 +1,8 @@
 """
 Naive reference forecasts for the common test set (no training).
 
-historical_median : median of the same station x day type x hour over the fold's
-                    training period (all data before the test month)
+historical_median : median of the same station x day type x hour over the labels known at the
+                    fold's first test forecast (Fold.label_known)
 lag(hours)        : the observed value `hours` before the target (24 = same hour
                     yesterday, 168 = same hour last week). Only valid as a forecast when
                     hours >= the forecast horizon.
@@ -20,7 +20,7 @@ def historical_median(crowd: pd.DataFrame | None = None) -> pd.DataFrame:
     test = test_targets(crowd)
     parts = []
     for f in FOLDS:
-        hist = crowd[f.is_train(crowd["datetime"])]
+        hist = crowd[f.label_known(crowd["datetime"])]
         base = hist.groupby(["station_id", "day_type", "hour"])["population"].median().rename("pred")
         t = test[test["fold"] == f.name].join(base, on=["station_id", "day_type", "hour"])
         parts.append(t[["station_id", "datetime", "pred"]])

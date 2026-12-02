@@ -42,17 +42,13 @@ PROJECT_DIR = Path(__file__).parent
 DATA_DIR = PROJECT_DIR / "Data"
 TWEETS_DIR = PROJECT_DIR.parent / "Social Media Data"
 
-# batch -> (cleaned tweet file, station_id matching new_data_processed.csv / station_mapping.csv)
+# batch -> (cleaned tweet file, station_id matching Crowd Data/station_mapping.csv)
 # v3 collection (2026-06-30..10-31, collected 2026-12-01, cleaned by
-# Social Media Data/clean_v3.py). Scheme letters: A station keyword,
-# B venue names, C area name + event words. 8 = Shin-Yokohama, 11 = Kaihin-Makuhari.
+# Social Media Data/clean_v3.py), scheme A = station keyword only. 8 = Shin-Yokohama,
+# 11 = Kaihin-Makuhari. Schemes B and C are archived (Archive/2026 Old Tweets and Emotion Scores).
 STATION_FILES = {
     "shinyokohama_A": ("data_v3_clean/tweets_shinyokohama_A_station.json", 8),
-    "shinyokohama_B": ("data_v3_clean/tweets_shinyokohama_B_venue.json", 8),
-    "shinyokohama_C": ("data_v3_clean/tweets_shinyokohama_C_event.json", 8),
     "kaihinmakuhari_A": ("data_v3_clean/tweets_kaihinmakuhari_A_station.json", 11),
-    "kaihinmakuhari_B": ("data_v3_clean/tweets_kaihinmakuhari_B_venue.json", 11),
-    "kaihinmakuhari_C": ("data_v3_clean/tweets_kaihinmakuhari_C_event.json", 11),
 }
 # Combined output name; distinct per collection so earlier results are never overwritten.
 COMBINED_NAME = "tweet_emotion_scores_v3"

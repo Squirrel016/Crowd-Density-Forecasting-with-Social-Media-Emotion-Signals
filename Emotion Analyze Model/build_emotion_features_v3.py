@@ -77,7 +77,7 @@ def station_features(scores: pd.DataFrame, name: str, sid: int) -> pd.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scheme", required=True, choices=["A", "B", "C"])
+    ap.add_argument("--scheme", required=True, choices=["A"], help="B and C are archived (Archive/2026 Old Tweets and Emotion Scores)")
     ap.add_argument("--exact", action="store_true", help="keep only exact keyword matches")
     ap.add_argument("--out", required=True, type=Path)
     args = ap.parse_args()
