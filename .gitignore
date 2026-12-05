@@ -74,3 +74,7 @@ event_day_predictions_sig.csv
 
 # --- Claude Code local settings --------------------------------------------
 .claude/settings.local.json
+
+# --- Event calendar: raw web-page snapshots (Event Calendar/snapshot_sources.py).
+#     Local provenance record only; the pages are the source sites' copyright. -----
+Event Calendar/snapshots/
